@@ -17,7 +17,7 @@ COPY --from=build /app/target/*.jar app.jar
 # e versionada em application-dev.properties). Pode ser sobrescrito em tempo
 # de execução, se necessário, com "docker run -e SPRING_PROFILES_ACTIVE=...".
 ENV SPRING_PROFILES_ACTIVE=prod
-# Expõe a porta que o Render vai utilizar
-EXPOSE 10000
-# Comando de inicialização
-ENTRYPOINT ["java", "-jar", "app.jar"]
+# Expõe a porta padrão do Spring Boot
+EXPOSE 8080
+# Comando de inicialização (respeitando JAVA_OPTS definido via ambiente/compose)
+ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -jar app.jar"]

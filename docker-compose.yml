@@ -1,31 +1,177 @@
 services:
+  database:
+    image: mysql:8.0
+    container_name: mysql-db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-horticontrol}
+      MYSQL_DATABASE: ${DB_NAME:-horticontrol}
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./init-db/01-seed.sql:/docker-entrypoint-initdb.d/01-seed.sql:ro
+    ports:
+      - "3306:3306"
+    networks:
+      - horticontrol-net
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_PASSWORD:-horticontrol}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
   redis:
     image: redis:7-alpine
     container_name: redis
-    command: [ "redis-server", "--save", "60", "1", "--loglevel", "warning", "--maxmemory", "512mb", "--maxmemory-policy", "allkeys-lfu" ]
+    restart: always
+    command: ["redis-server", "--save", "60", "1", "--loglevel", "warning", "--maxmemory", "512mb", "--maxmemory-policy", "allkeys-lfu"]
     ports:
       - "6379:6379"
     volumes:
       - redis_data:/data
     networks:
-      - redis-net
+      - horticontrol-net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   redisinsight:
     image: redis/redisinsight:latest
     container_name: redisinsight
+    profiles: ["debug"]
     ports:
       - "5540:5540"
     depends_on:
-      - redis
+      redis:
+        condition: service_healthy
     networks:
-      - redis-net
+      - horticontrol-net
     volumes:
       - redisinsight_data:/data
 
+  backend-a:
+    image: brucilao/horticontrol-backend:latest
+    container_name: backend-a
+    restart: always
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:mysql://${DB_HOST:-database}:3306/${DB_NAME:-horticontrol}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Sao_Paulo
+      DB_USER: ${DB_USER:-root}
+      DB_PASSWORD: ${DB_PASSWORD:-horticontrol}
+      REDIS_HOST: ${REDIS_HOST:-redis}
+      REDIS_PORT: ${REDIS_PORT:-6379}
+      JWT_SECRET: ${JWT_SECRET:-9i2yScIBxy/gj60qEZ5FAvYHlb/swLF896b3Dw3+jaaxPYbRkNxuHfz8n3IRwYP43Vah1mus3y6vlw0C0zSJ3g==}
+      HORTICONTROL_INTERNAL_API_KEY: ${HORTICONTROL_INTERNAL_API_KEY:-chave-interna-prod-horticontrol}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost,http://localhost:5173}
+      AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-false}
+      AUTH_COOKIE_SAME_SITE: ${AUTH_COOKIE_SAME_SITE:-Strict}
+      JAVA_OPTS: "-Xmx256m -Xms128m"
+    depends_on:
+      database:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - horticontrol-net
+
+  backend-b:
+    image: brucilao/horticontrol-backend:latest
+    container_name: backend-b
+    restart: always
+    ports:
+      - "8082:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:mysql://${DB_HOST:-database}:3306/${DB_NAME:-horticontrol}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Sao_Paulo
+      DB_USER: ${DB_USER:-root}
+      DB_PASSWORD: ${DB_PASSWORD:-horticontrol}
+      REDIS_HOST: ${REDIS_HOST:-redis}
+      REDIS_PORT: ${REDIS_PORT:-6379}
+      JWT_SECRET: ${JWT_SECRET:-9i2yScIBxy/gj60qEZ5FAvYHlb/swLF896b3Dw3+jaaxPYbRkNxuHfz8n3IRwYP43Vah1mus3y6vlw0C0zSJ3g==}
+      HORTICONTROL_INTERNAL_API_KEY: ${HORTICONTROL_INTERNAL_API_KEY:-chave-interna-prod-horticontrol}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost,http://localhost:5173}
+      AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-false}
+      AUTH_COOKIE_SAME_SITE: ${AUTH_COOKIE_SAME_SITE:-Strict}
+      JAVA_OPTS: "-Xmx256m -Xms128m"
+    depends_on:
+      database:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - horticontrol-net
+
+  microservice-a:
+    image: brucilao/horticontrol-microservice:latest
+    container_name: microservice-a
+    restart: always
+    ports:
+      - "8081:8081"
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:mysql://${DB_HOST:-database}:3306/${DB_NAME:-horticontrol}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Sao_Paulo
+      DB_USER: ${DB_USER:-root}
+      DB_PASSWORD: ${DB_PASSWORD:-horticontrol}
+      REDIS_HOST: ${REDIS_HOST:-redis}
+      REDIS_PORT: ${REDIS_PORT:-6379}
+      HORTICONTROL_API_URL: http://backend-a:8080
+      HORTICONTROL_BACKEND_URL: http://backend-a:8080
+      JWT_SECRET: ${JWT_SECRET:-9i2yScIBxy/gj60qEZ5FAvYHlb/swLF896b3Dw3+jaaxPYbRkNxuHfz8n3IRwYP43Vah1mus3y6vlw0C0zSJ3g==}
+      HORTICONTROL_INTERNAL_API_KEY: ${HORTICONTROL_INTERNAL_API_KEY:-chave-interna-prod-horticontrol}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost,http://localhost:5173}
+      AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-false}
+      AUTH_COOKIE_SAME_SITE: ${AUTH_COOKIE_SAME_SITE:-Strict}
+      JAVA_OPTS: "-Xmx256m -Xms128m"
+    depends_on:
+      database:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      backend-a:
+        condition: service_started
+    networks:
+      - horticontrol-net
+
+  microservice-b:
+    image: brucilao/horticontrol-microservice:latest
+    container_name: microservice-b
+    restart: always
+    ports:
+      - "8083:8081"
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:mysql://${DB_HOST:-database}:3306/${DB_NAME:-horticontrol}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Sao_Paulo
+      DB_USER: ${DB_USER:-root}
+      DB_PASSWORD: ${DB_PASSWORD:-horticontrol}
+      REDIS_HOST: ${REDIS_HOST:-redis}
+      REDIS_PORT: ${REDIS_PORT:-6379}
+      HORTICONTROL_API_URL: http://backend-b:8080
+      HORTICONTROL_BACKEND_URL: http://backend-b:8080
+      JWT_SECRET: ${JWT_SECRET:-9i2yScIBxy/gj60qEZ5FAvYHlb/swLF896b3Dw3+jaaxPYbRkNxuHfz8n3IRwYP43Vah1mus3y6vlw0C0zSJ3g==}
+      HORTICONTROL_INTERNAL_API_KEY: ${HORTICONTROL_INTERNAL_API_KEY:-chave-interna-prod-horticontrol}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost,http://localhost:5173}
+      AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-false}
+      AUTH_COOKIE_SAME_SITE: ${AUTH_COOKIE_SAME_SITE:-Strict}
+      JAVA_OPTS: "-Xmx256m -Xms128m"
+    depends_on:
+      database:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      backend-b:
+        condition: service_started
+    networks:
+      - horticontrol-net
+
 networks:
-  redis-net:
+  horticontrol-net:
+    name: horticontrol-net
     driver: bridge
 
 volumes:
+  mysql_data:
   redis_data:
   redisinsight_data:
