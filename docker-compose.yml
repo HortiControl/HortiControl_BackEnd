@@ -117,11 +117,17 @@ services:
       DB_PASSWORD: ${DB_PASSWORD:-horticontrol}
       REDIS_HOST: ${REDIS_HOST:-redis}
       REDIS_PORT: ${REDIS_PORT:-6379}
+      HORTICONTROL_API_BASE_URL: http://backend-a:8080
       HORTICONTROL_API_URL: http://backend-a:8080
+      HORTICONTROL_API_URL_BASE: http://backend-a:8080
       HORTICONTROL_BACKEND_URL: http://backend-a:8080
-      JWT_SECRET: ${JWT_SECRET:-9i2yScIBxy/gj60qEZ5FAvYHlb/swLF896b3Dw3+jaaxPYbRkNxuHfz8n3IRwYP43Vah1mus3y6vlw0C0zSJ3g==}
+      HORTICONTROL_API_CHAVE_INTERNA: ${HORTICONTROL_INTERNAL_API_KEY:-chave-interna-prod-horticontrol}
       HORTICONTROL_INTERNAL_API_KEY: ${HORTICONTROL_INTERNAL_API_KEY:-chave-interna-prod-horticontrol}
+      JWT_SECRET: ${JWT_SECRET:-9i2yScIBxy/gj60qEZ5FAvYHlb/swLF896b3Dw3+jaaxPYbRkNxuHfz8n3IRwYP43Vah1mus3y6vlw0C0zSJ3g==}
+      JWT_ISSUER: ${JWT_ISSUER:-hortcontrol-api}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:-hortcontrol-web}
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost,http://localhost:5173}
+      APP_CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost,http://localhost:5173}
       AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-false}
       AUTH_COOKIE_SAME_SITE: ${AUTH_COOKIE_SAME_SITE:-Strict}
       JAVA_OPTS: "-Xmx256m -Xms128m"
@@ -148,11 +154,17 @@ services:
       DB_PASSWORD: ${DB_PASSWORD:-horticontrol}
       REDIS_HOST: ${REDIS_HOST:-redis}
       REDIS_PORT: ${REDIS_PORT:-6379}
+      HORTICONTROL_API_BASE_URL: http://backend-b:8080
       HORTICONTROL_API_URL: http://backend-b:8080
+      HORTICONTROL_API_URL_BASE: http://backend-b:8080
       HORTICONTROL_BACKEND_URL: http://backend-b:8080
-      JWT_SECRET: ${JWT_SECRET:-9i2yScIBxy/gj60qEZ5FAvYHlb/swLF896b3Dw3+jaaxPYbRkNxuHfz8n3IRwYP43Vah1mus3y6vlw0C0zSJ3g==}
+      HORTICONTROL_API_CHAVE_INTERNA: ${HORTICONTROL_INTERNAL_API_KEY:-chave-interna-prod-horticontrol}
       HORTICONTROL_INTERNAL_API_KEY: ${HORTICONTROL_INTERNAL_API_KEY:-chave-interna-prod-horticontrol}
+      JWT_SECRET: ${JWT_SECRET:-9i2yScIBxy/gj60qEZ5FAvYHlb/swLF896b3Dw3+jaaxPYbRkNxuHfz8n3IRwYP43Vah1mus3y6vlw0C0zSJ3g==}
+      JWT_ISSUER: ${JWT_ISSUER:-hortcontrol-api}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:-hortcontrol-web}
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost,http://localhost:5173}
+      APP_CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost,http://localhost:5173}
       AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-false}
       AUTH_COOKIE_SAME_SITE: ${AUTH_COOKIE_SAME_SITE:-Strict}
       JAVA_OPTS: "-Xmx256m -Xms128m"

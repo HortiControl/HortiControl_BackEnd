@@ -30,4 +30,13 @@ jobs:
           username: ubuntu
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           script: |
-            ssh -o StrictHostKeyChecking=no -i /home/ubuntu/myssh.pem ubuntu@10.0.0.143 "cd ~/backend && docker compose pull backend-a backend-b && docker compose up -d backend-a backend-b"
+            PRIVATE_IP="${{ secrets.PRIVATE_EC2_HOST || '10.0.2.214' }}"
+            ssh -o StrictHostKeyChecking=no -i /home/ubuntu/myssh.pem ubuntu@"${PRIVATE_IP}" '
+              if [ -f ~/backend/docker-compose.yml ]; then
+                cd ~/backend
+              else
+                cd ~/HortiControl_BackEnd
+              fi
+              docker compose pull backend-a backend-b
+              docker compose up -d backend-a backend-b
+            '
