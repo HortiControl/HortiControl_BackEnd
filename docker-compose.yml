@@ -112,9 +112,11 @@ services:
       - "8081:8081"
     environment:
       SPRING_PROFILES_ACTIVE: prod
-      DB_URL: jdbc:mysql://${DB_HOST:-database}:3306/${DB_NAME:-horticontrol}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Sao_Paulo
+      DB_URL: jdbc:mysql://${DB_HOST:-database}:3306/${EXPORT_DB_NAME:-horticontrol_export}?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Sao_Paulo
       DB_USER: ${DB_USER:-root}
       DB_PASSWORD: ${DB_PASSWORD:-horticontrol}
+      SPRING_FLYWAY_BASELINE_ON_MIGRATE: "true"
+      SPRING_FLYWAY_BASELINE_VERSION: "0"
       REDIS_HOST: ${REDIS_HOST:-redis}
       REDIS_PORT: ${REDIS_PORT:-6379}
       HORTICONTROL_API_BASE_URL: http://backend-a:8080
@@ -149,9 +151,11 @@ services:
       - "8083:8081"
     environment:
       SPRING_PROFILES_ACTIVE: prod
-      DB_URL: jdbc:mysql://${DB_HOST:-database}:3306/${DB_NAME:-horticontrol}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Sao_Paulo
+      DB_URL: jdbc:mysql://${DB_HOST:-database}:3306/${EXPORT_DB_NAME:-horticontrol_export}?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Sao_Paulo
       DB_USER: ${DB_USER:-root}
       DB_PASSWORD: ${DB_PASSWORD:-horticontrol}
+      SPRING_FLYWAY_BASELINE_ON_MIGRATE: "true"
+      SPRING_FLYWAY_BASELINE_VERSION: "0"
       REDIS_HOST: ${REDIS_HOST:-redis}
       REDIS_PORT: ${REDIS_PORT:-6379}
       HORTICONTROL_API_BASE_URL: http://backend-b:8080
