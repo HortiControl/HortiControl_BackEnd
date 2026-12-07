@@ -213,6 +213,16 @@ Resources:
       SourceSecurityGroupId: !Ref SGPrivada
       Description: Canal interno entre Backends/Microsservicos e Redis (6379)
 
+  SGPrivadaIngressRabbitMQ:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      GroupId: !Ref SGPrivada
+      IpProtocol: tcp
+      FromPort: 5672
+      ToPort: 5672
+      SourceSecurityGroupId: !Ref SGPrivada
+      Description: Canal interno entre Microsservicos e RabbitMQ (5672)
+
   SGPrivadaIngressServicosInternos:
     Type: AWS::EC2::SecurityGroupIngress
     Properties:

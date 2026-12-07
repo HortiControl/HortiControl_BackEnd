@@ -73,7 +73,7 @@ fi
 echo "==> [4/6] Preparando imagens e subindo containers na ordem correta..."
 if [ "${BUILD_LOCAL}" = "--build" ]; then
   "${DOCKER_CMD[@]}" build -t brucilao/horticontrol-backend:latest .
-  "${DOCKER_CMD[@]}" compose pull database redis microservice-a microservice-b
+  "${DOCKER_CMD[@]}" compose pull database redis rabbitmq microservice-a microservice-b
 else
   "${DOCKER_CMD[@]}" compose pull
 fi
