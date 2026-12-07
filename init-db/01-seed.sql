@@ -1,11 +1,14 @@
 -- ==============================================================================
--- Seed Inicial - HortiControl (MySQL 8.0)
+-- Seed Inicial - HortiControl (MySQL 8.0 - UTF-8 / utf8mb4)
 -- Executado automaticamente na primeira subida do container mysql-db.
 -- ==============================================================================
 -- Login inicial:
 --   E-mail: admin@horticontrol.com
 --   Senha:  Horti@2026
 -- ==============================================================================
+
+SET NAMES utf8mb4;
+SET CHARACTER SET utf8mb4;
 
 CREATE DATABASE IF NOT EXISTS horticontrol
   CHARACTER SET utf8mb4
@@ -25,7 +28,7 @@ CREATE TABLE IF NOT EXISTS usuario (
     senha VARCHAR(255) NOT NULL,
     PRIMARY KEY (idUsuario),
     UNIQUE KEY uk_usuario_email (email)
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS mercado (
     idMercado BIGINT NOT NULL AUTO_INCREMENT,
@@ -34,7 +37,7 @@ CREATE TABLE IF NOT EXISTS mercado (
     cep VARCHAR(9) NOT NULL,
     numero VARCHAR(10) NOT NULL,
     PRIMARY KEY (idMercado)
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS produto (
     idProduto BIGINT NOT NULL AUTO_INCREMENT,
@@ -43,7 +46,7 @@ CREATE TABLE IF NOT EXISTS produto (
     tipoEmbalagem VARCHAR(45) NOT NULL,
     tipoProduto VARCHAR(45) NOT NULL,
     PRIMARY KEY (idProduto)
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS pedido (
     idPedido BIGINT NOT NULL AUTO_INCREMENT,
@@ -54,7 +57,7 @@ CREATE TABLE IF NOT EXISTS pedido (
     fkMercado BIGINT NOT NULL,
     PRIMARY KEY (idPedido),
     CONSTRAINT fk_pedido_mercado FOREIGN KEY (fkMercado) REFERENCES mercado (idMercado)
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS itensPedido (
     idItensPedido BIGINT NOT NULL AUTO_INCREMENT,
@@ -66,7 +69,7 @@ CREATE TABLE IF NOT EXISTS itensPedido (
     PRIMARY KEY (idItensPedido),
     CONSTRAINT fk_itens_pedido FOREIGN KEY (fkPedido) REFERENCES pedido (idPedido) ON DELETE CASCADE,
     CONSTRAINT fk_itens_produto FOREIGN KEY (fkProduto) REFERENCES produto (idProduto)
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Usuario inicial (BCrypt para: Horti@2026)
 INSERT INTO usuario (idUsuario, nome, email, telefone, senha) VALUES
@@ -76,21 +79,25 @@ ON DUPLICATE KEY UPDATE
   telefone = VALUES(telefone),
   senha = VALUES(senha);
 
--- Mercados iniciais
-INSERT IGNORE INTO mercado (idMercado, nome, tipoMercado, cep, numero) VALUES
+-- Mercados iniciais (ON DUPLICATE KEY UPDATE corrige acentos caso ja existam)
+INSERT INTO mercado (idMercado, nome, tipoMercado, cep, numero) VALUES
   (1, 'Sacolão Alto Tietê', 'NORMAL', '08710-100', '245'),
   (2, 'Supermercado Verde Vale', 'CONSIGNADO', '08674-020', '1180'),
   (3, 'Empório Hortifrúti Central', 'NORMAL', '08780-040', '89'),
-  (4, 'Mercado Bela Vista', 'CONSIGNADO', '08570-000', '512');
+  (4, 'Mercado Bela Vista', 'CONSIGNADO', '08570-000', '512')
+ON DUPLICATE KEY UPDATE
+  nome = VALUES(nome);
 
--- Produtos iniciais
-INSERT IGNORE INTO produto (idProduto, nome, preco, tipoEmbalagem, tipoProduto) VALUES
+-- Produtos iniciais (ON DUPLICATE KEY UPDATE corrige acentos caso ja existam)
+INSERT INTO produto (idProduto, nome, preco, tipoEmbalagem, tipoProduto) VALUES
   (1, 'Alface Crespa Higienizada', 6.50, 'BANDEJA', 'PRE_LAVADO'),
   (2, 'Rúcula Selecionada', 7.20, 'BANDEJA', 'PRE_LAVADO'),
   (3, 'Cheiro-Verde Picado', 4.80, 'POTE', 'PRE_LAVADO'),
   (4, 'Couve Manteiga Fatiada', 5.90, 'SACO', 'PRE_LAVADO'),
   (5, 'Alface Americana In Natura', 4.20, 'SACO', 'NAO_LAVADO'),
-  (6, 'Brócolis Ninja Fresco', 8.50, 'BANDEJA', 'NAO_LAVADO');
+  (6, 'Brócolis Ninja Fresco', 8.50, 'BANDEJA', 'NAO_LAVADO')
+ON DUPLICATE KEY UPDATE
+  nome = VALUES(nome);
 
 -- Pedidos iniciais (Ativos e Concluídos)
 INSERT IGNORE INTO pedido (idPedido, dataSolicitacao, valorTotal, statusPedido, valorPago, fkMercado) VALUES

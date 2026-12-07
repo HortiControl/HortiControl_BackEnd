@@ -3,6 +3,7 @@ services:
     image: mysql:8.0
     container_name: mysql-db
     restart: always
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
     environment:
       MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-horticontrol}
       MYSQL_DATABASE: ${DB_NAME:-horticontrol}
@@ -79,7 +80,7 @@ services:
     environment:
       SPRING_PROFILES_ACTIVE: prod
       SERVER_FORWARD_HEADERS_STRATEGY: framework
-      DB_URL: jdbc:mysql://${DB_HOST:-database}:3306/${DB_NAME:-horticontrol}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Sao_Paulo
+      DB_URL: jdbc:mysql://${DB_HOST:-database}:3306/${DB_NAME:-horticontrol}?useUnicode=true&characterEncoding=UTF-8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Sao_Paulo
       DB_USER: ${DB_USER:-root}
       DB_PASSWORD: ${DB_PASSWORD:-horticontrol}
       REDIS_HOST: ${REDIS_HOST:-redis}
@@ -107,7 +108,7 @@ services:
     environment:
       SPRING_PROFILES_ACTIVE: prod
       SERVER_FORWARD_HEADERS_STRATEGY: framework
-      DB_URL: jdbc:mysql://${DB_HOST:-database}:3306/${DB_NAME:-horticontrol}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Sao_Paulo
+      DB_URL: jdbc:mysql://${DB_HOST:-database}:3306/${DB_NAME:-horticontrol}?useUnicode=true&characterEncoding=UTF-8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Sao_Paulo
       DB_USER: ${DB_USER:-root}
       DB_PASSWORD: ${DB_PASSWORD:-horticontrol}
       REDIS_HOST: ${REDIS_HOST:-redis}
@@ -135,7 +136,7 @@ services:
     environment:
       SPRING_PROFILES_ACTIVE: prod
       SERVER_FORWARD_HEADERS_STRATEGY: framework
-      DB_URL: jdbc:mysql://${DB_HOST:-database}:3306/${EXPORT_DB_NAME:-horticontrol_export}?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Sao_Paulo
+      DB_URL: jdbc:mysql://${DB_HOST:-database}:3306/${EXPORT_DB_NAME:-horticontrol_export}?createDatabaseIfNotExist=true&useUnicode=true&characterEncoding=UTF-8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Sao_Paulo
       DB_USER: ${DB_USER:-root}
       DB_PASSWORD: ${DB_PASSWORD:-horticontrol}
       SPRING_FLYWAY_BASELINE_ON_MIGRATE: "true"
@@ -178,7 +179,7 @@ services:
     environment:
       SPRING_PROFILES_ACTIVE: prod
       SERVER_FORWARD_HEADERS_STRATEGY: framework
-      DB_URL: jdbc:mysql://${DB_HOST:-database}:3306/${EXPORT_DB_NAME:-horticontrol_export}?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Sao_Paulo
+      DB_URL: jdbc:mysql://${DB_HOST:-database}:3306/${EXPORT_DB_NAME:-horticontrol_export}?createDatabaseIfNotExist=true&useUnicode=true&characterEncoding=UTF-8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Sao_Paulo
       DB_USER: ${DB_USER:-root}
       DB_PASSWORD: ${DB_PASSWORD:-horticontrol}
       SPRING_FLYWAY_BASELINE_ON_MIGRATE: "true"
