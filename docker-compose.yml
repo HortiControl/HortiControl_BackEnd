@@ -41,9 +41,8 @@ services:
     container_name: rabbitmq
     restart: always
     environment:
-      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-guest}
-      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-guest}
-      RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS: "-rabbit loopback_users none"
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-horticontrol}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-horticontrol}
     ports:
       - "5672:5672"
       - "15672:15672"
@@ -79,6 +78,7 @@ services:
       - "8080:8080"
     environment:
       SPRING_PROFILES_ACTIVE: prod
+      SERVER_FORWARD_HEADERS_STRATEGY: framework
       DB_URL: jdbc:mysql://${DB_HOST:-database}:3306/${DB_NAME:-horticontrol}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Sao_Paulo
       DB_USER: ${DB_USER:-root}
       DB_PASSWORD: ${DB_PASSWORD:-horticontrol}
@@ -106,6 +106,7 @@ services:
       - "8082:8080"
     environment:
       SPRING_PROFILES_ACTIVE: prod
+      SERVER_FORWARD_HEADERS_STRATEGY: framework
       DB_URL: jdbc:mysql://${DB_HOST:-database}:3306/${DB_NAME:-horticontrol}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Sao_Paulo
       DB_USER: ${DB_USER:-root}
       DB_PASSWORD: ${DB_PASSWORD:-horticontrol}
@@ -133,41 +134,33 @@ services:
       - "8081:8081"
     environment:
       SPRING_PROFILES_ACTIVE: prod
+      SERVER_FORWARD_HEADERS_STRATEGY: framework
       DB_URL: jdbc:mysql://${DB_HOST:-database}:3306/${EXPORT_DB_NAME:-horticontrol_export}?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Sao_Paulo
       DB_USER: ${DB_USER:-root}
       DB_PASSWORD: ${DB_PASSWORD:-horticontrol}
       SPRING_FLYWAY_BASELINE_ON_MIGRATE: "true"
       SPRING_FLYWAY_BASELINE_VERSION: "0"
-      REDIS_HOST: ${REDIS_HOST:-redis}
-      REDIS_PORT: ${REDIS_PORT:-6379}
-      SPRING_RABBITMQ_HOST: ${RABBITMQ_HOST:-rabbitmq}
-      SPRING_RABBITMQ_PORT: ${RABBITMQ_PORT:-5672}
-      SPRING_RABBITMQ_USERNAME: ${RABBITMQ_USER:-guest}
-      SPRING_RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-guest}
       RABBITMQ_HOST: ${RABBITMQ_HOST:-rabbitmq}
       RABBITMQ_PORT: ${RABBITMQ_PORT:-5672}
-      RABBITMQ_USER: ${RABBITMQ_USER:-guest}
-      RABBITMQ_USERNAME: ${RABBITMQ_USER:-guest}
-      RABBITMQ_PASS: ${RABBITMQ_PASSWORD:-guest}
-      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-guest}
-      HORTICONTROL_API_BASE_URL: http://backend-a:8080
+      RABBITMQ_USER: ${RABBITMQ_USER:-horticontrol}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-horticontrol}
       HORTICONTROL_API_URL: http://backend-a:8080
-      HORTICONTROL_API_URL_BASE: http://backend-a:8080
-      HORTICONTROL_BACKEND_URL: http://backend-a:8080
-      HORTICONTROL_API_CHAVE_INTERNA: ${HORTICONTROL_INTERNAL_API_KEY:-chave-interna-prod-horticontrol}
       HORTICONTROL_INTERNAL_API_KEY: ${HORTICONTROL_INTERNAL_API_KEY:-chave-interna-prod-horticontrol}
       JWT_SECRET: ${JWT_SECRET:-9i2yScIBxy/gj60qEZ5FAvYHlb/swLF896b3Dw3+jaaxPYbRkNxuHfz8n3IRwYP43Vah1mus3y6vlw0C0zSJ3g==}
       JWT_ISSUER: ${JWT_ISSUER:-hortcontrol-api}
       JWT_AUDIENCE: ${JWT_AUDIENCE:-hortcontrol-web}
+      CORS_ORIGENS: ${CORS_ALLOWED_ORIGINS:-http://localhost,http://localhost:5173}
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost,http://localhost:5173}
-      APP_CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost,http://localhost:5173}
-      AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-false}
-      AUTH_COOKIE_SAME_SITE: ${AUTH_COOKIE_SAME_SITE:-Strict}
+      COOKIE_SAME_SITE: ${AUTH_COOKIE_SAME_SITE:-Strict}
+      HORTICONTROL_SEGURANCA_COOKIE_SEGURO: ${AUTH_COOKIE_SECURE:-false}
+      # Fila dedicada a replica A: garante que o PDF gerado em RAM fique na mesma replica do cliente (ip_hash)
+      HORTICONTROL_EXPORTACAO_MENSAGERIA_ROUTING_KEY: exportacao.pedidos.solicitada.a
+      HORTICONTROL_EXPORTACAO_MENSAGERIA_FILA: exportacoes.pedidos.pdf.a
+      HORTICONTROL_EXPORTACAO_MENSAGERIA_ROUTING_KEY_DE_ERROS: exportacao.pedidos.falha.a
+      HORTICONTROL_EXPORTACAO_MENSAGERIA_FILA_DE_ERROS: exportacoes.pedidos.pdf.dlq.a
       JAVA_OPTS: "-Xmx256m -Xms128m"
     depends_on:
       database:
-        condition: service_healthy
-      redis:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
@@ -184,41 +177,33 @@ services:
       - "8083:8081"
     environment:
       SPRING_PROFILES_ACTIVE: prod
+      SERVER_FORWARD_HEADERS_STRATEGY: framework
       DB_URL: jdbc:mysql://${DB_HOST:-database}:3306/${EXPORT_DB_NAME:-horticontrol_export}?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Sao_Paulo
       DB_USER: ${DB_USER:-root}
       DB_PASSWORD: ${DB_PASSWORD:-horticontrol}
       SPRING_FLYWAY_BASELINE_ON_MIGRATE: "true"
       SPRING_FLYWAY_BASELINE_VERSION: "0"
-      REDIS_HOST: ${REDIS_HOST:-redis}
-      REDIS_PORT: ${REDIS_PORT:-6379}
-      SPRING_RABBITMQ_HOST: ${RABBITMQ_HOST:-rabbitmq}
-      SPRING_RABBITMQ_PORT: ${RABBITMQ_PORT:-5672}
-      SPRING_RABBITMQ_USERNAME: ${RABBITMQ_USER:-guest}
-      SPRING_RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-guest}
       RABBITMQ_HOST: ${RABBITMQ_HOST:-rabbitmq}
       RABBITMQ_PORT: ${RABBITMQ_PORT:-5672}
-      RABBITMQ_USER: ${RABBITMQ_USER:-guest}
-      RABBITMQ_USERNAME: ${RABBITMQ_USER:-guest}
-      RABBITMQ_PASS: ${RABBITMQ_PASSWORD:-guest}
-      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-guest}
-      HORTICONTROL_API_BASE_URL: http://backend-b:8080
+      RABBITMQ_USER: ${RABBITMQ_USER:-horticontrol}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-horticontrol}
       HORTICONTROL_API_URL: http://backend-b:8080
-      HORTICONTROL_API_URL_BASE: http://backend-b:8080
-      HORTICONTROL_BACKEND_URL: http://backend-b:8080
-      HORTICONTROL_API_CHAVE_INTERNA: ${HORTICONTROL_INTERNAL_API_KEY:-chave-interna-prod-horticontrol}
       HORTICONTROL_INTERNAL_API_KEY: ${HORTICONTROL_INTERNAL_API_KEY:-chave-interna-prod-horticontrol}
       JWT_SECRET: ${JWT_SECRET:-9i2yScIBxy/gj60qEZ5FAvYHlb/swLF896b3Dw3+jaaxPYbRkNxuHfz8n3IRwYP43Vah1mus3y6vlw0C0zSJ3g==}
       JWT_ISSUER: ${JWT_ISSUER:-hortcontrol-api}
       JWT_AUDIENCE: ${JWT_AUDIENCE:-hortcontrol-web}
+      CORS_ORIGENS: ${CORS_ALLOWED_ORIGINS:-http://localhost,http://localhost:5173}
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost,http://localhost:5173}
-      APP_CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost,http://localhost:5173}
-      AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-false}
-      AUTH_COOKIE_SAME_SITE: ${AUTH_COOKIE_SAME_SITE:-Strict}
+      COOKIE_SAME_SITE: ${AUTH_COOKIE_SAME_SITE:-Strict}
+      HORTICONTROL_SEGURANCA_COOKIE_SEGURO: ${AUTH_COOKIE_SECURE:-false}
+      # Fila dedicada a replica B: garante que o PDF gerado em RAM fique na mesma replica do cliente (ip_hash)
+      HORTICONTROL_EXPORTACAO_MENSAGERIA_ROUTING_KEY: exportacao.pedidos.solicitada.b
+      HORTICONTROL_EXPORTACAO_MENSAGERIA_FILA: exportacoes.pedidos.pdf.b
+      HORTICONTROL_EXPORTACAO_MENSAGERIA_ROUTING_KEY_DE_ERROS: exportacao.pedidos.falha.b
+      HORTICONTROL_EXPORTACAO_MENSAGERIA_FILA_DE_ERROS: exportacoes.pedidos.pdf.dlq.b
       JAVA_OPTS: "-Xmx256m -Xms128m"
     depends_on:
       database:
-        condition: service_healthy
-      redis:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
